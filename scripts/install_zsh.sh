@@ -60,7 +60,26 @@ for plugin in "${!PLUGINS[@]}"; do
     fi
 done
 # ==============================
-# 7️⃣ Mensaje final
+# 6️⃣ Copiar archivo .zshrc personalizado
 # ==============================
-echo -e "\n🎉 Zsh + oh-my-zsh + plugins listos."
-echo "🔁 Abre una nueva terminal o ejecuta 'zsh' para probarlo."
+ZSHRC_SOURCE="$(dirname "$(realpath "$0")")/../configs/.zshrc"
+ZSHRC_TARGET="$HOME/.zshrc"
+
+if [ -f "$ZSHRC_SOURCE" ]; then
+    echo -e "\n🧩 Restaurando configuración de Zsh personalizada..."
+    cp -f "$ZSHRC_SOURCE" "$ZSHRC_TARGET"
+    chown "$USER:$USER" "$ZSHRC_TARGET"
+    echo "✅ ~/.zshrc restaurado desde $ZSHRC_SOURCE"
+else
+    echo -e "\n⚠️ No se encontró el archivo de configuración en $ZSHRC_SOURCE"
+    echo "➡️ Se usará la plantilla predeterminada de oh-my-zsh."
+
+    TEMPLATE="$HOME/.oh-my-zsh/templates/zshrc.zsh-template"
+    if [ -f "$TEMPLATE" ]; then
+        cp "$TEMPLATE" "$ZSHRC_TARGET"
+        chown "$USER:$USER" "$ZSHRC_TARGET"
+        echo "✅ ~/.zshrc creado desde plantilla por defecto."
+    else
+        echo "❌ No se pudo encontrar ninguna plantilla de configuración."
+    fi
+fi
